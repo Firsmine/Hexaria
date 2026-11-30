@@ -20,7 +20,7 @@ let board = [];
 let turn = "red"; //red, blue
 let currentValue = 11;
 let scores = { red: 0, blue: 0 };
-let leaderboardData = [];
+let leaderboardData = JSON.parse(localStorage.getItem("hexaria_leaderboard"));
 
 const welcomeScreen = document.getElementById("welcomeScreen");
 const p1NameInput = document.getElementById("p1Name");
@@ -48,6 +48,7 @@ const btnRestart = document.getElementById("btnRestart");
 document.addEventListener("DOMContentLoaded", () => {
   setupEventListener();
   validateForm();
+  renderLeaderBoard();
 });
 function setupEventListener() {
   p1NameInput.addEventListener("input", validateForm);
@@ -73,9 +74,10 @@ function validateForm() {
   btnStart.disabled = !(p1Valid && p2Valid);
 }
 
-function startGame() {
-  open(gameScreen);
-  close(welcomeScreen);
+function startGame(e) {
+  e.preventDefault();
+  show("gameScreen");
+  close("welcomeScreen");
   gameConfig.p1Name = p1NameInput.value.trim();
   gameConfig.p2Name =
     gameModeSelect.value === "bot" ? "Bot AI" : p2NameInput.value.trim();
@@ -91,9 +93,9 @@ function startGame() {
   updateHUD();
 }
 function renderToWelcome() {
-  open(welcomeScreen);
-  close(gameOverModal);
-  close(gameScreen);
+  show("welcomeScreen");
+  close("gameOverModal");
+  close("gameScreen");
   p1NameInput.value = "";
   p2NameInput.value = "";
   validateForm();
@@ -141,7 +143,7 @@ function applyDisabledHexagons() {
     let r = Math.floor(Math.random() * ROWS);
     let c = Math.floor(Math.random() * COLS);
     if (!board[r][c].disabled) {
-      board[r][c].disabled = false;
+      board[r][c].disabled = true;
       count--;
     }
   }
@@ -180,7 +182,7 @@ function updateHUD() {
 }
 
 function handleCellClick(r, c) {
-  if (board[r][c].disabled || board[r][c].owner !== "null") return;
+  if (board[r][c].disabled || board[r][c].owner !== null) return;
   executeMove(r, c);
   if (gameConfig.mode === "bot" && turn === "blue" && !isGameOver()) {
     setTimeout(executeBotMove, 800);
@@ -190,7 +192,7 @@ function executeMove(r, c) {
   let cell = board[r][c];
   cell.owner = turn;
   cell.value = currentValue;
-  resolveInteractions(r, c);
+  resolveInteraction(r, c);
   calculateScores();
   if (isGameOver()) {
     endGame();
@@ -225,7 +227,8 @@ function resolveInteraction(r, c) {
   let neighbors = getNeighbors(r, c);
   neighbors.forEach((n) => {
     let nCell = board[n.r][n.c];
-    if (nCell.disabled !== placedCell.owner) {
+    if (nCell.disabled || nCell.owner === null) return;
+    if (nCell.owner !== placedCell.owner) {
       if (placedCell.value > nCell.value) {
         nCell.owner = placedCell.owner;
       }
@@ -258,14 +261,14 @@ function executeBotMove() {
   let emptyCells = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      if (!board[r][c].disabled && board[r][c].owner === "null") {
+      if (!board[r][c].disabled && board[r][c].owner === null) {
         emptyCells.push({ r, c });
       }
     }
   }
   if (emptyCells.length === 0) return;
   let randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-  executeBotMove(randomCell.r, randomCell.c);
+  executeMove(randomCell.r, randomCell.c);
 }
 
 function endGame() {
@@ -277,30 +280,28 @@ function endGame() {
   winnerTextEL.textContent =
     winnerName === "Draw" ? "It's a Draw!" : `Winner: ${winnerName}!`;
   winnerStatsEL.textContent = `${gameConfig.p1Name} (${scores.red}) vs ${gameConfig.p2Name} (${scores.blue}) `;
-  show(gameOverModal);
+  show("gameOverModal");
 
-  saveMatchToLeaderboard({
+  leaderboardData.push({
     p1: gameConfig.p1Name,
     p2: gameConfig.p2Name,
+    winner: winnerName,
     scoreRed: scores.red,
     scoreBlue: scores.blue,
-    winner: winnerName,
-    date: new Date().toISOString,
+    date: new Date().toISOString(),
   });
-}
-function saveMatchToLeaderboard(matchData) {
-  leaderboardData.push(matchData);
   localStorage.setItem("hexaria_leaderboard", JSON.stringify(leaderboardData));
+
   renderLeaderBoard();
 }
 function loadLeaderboard() {
-  const saved = localStorage.getItem(hexaria_leaderboard);
+  const saved = localStorage.getItem("hexaria_leaderboard");
   if (saved) {
     leaderboardData = JSON.parse(saved);
   }
   renderLeaderBoard();
 }
-function renderLeaderboard() {
+function renderLeaderBoard() {
   leaderboardListEL.innerHTML = "";
   let sortBy = sortSelect.value;
 
@@ -311,7 +312,7 @@ function renderLeaderboard() {
         Math.max(b.scoreRed, b.scoreBlue) - Math.max(a.scoreRed, a.scoreBlue),
     );
   } else {
-    sortedData.sort((a, b) => new Date(b.date) - new Date(a.date)); // Descending Date
+    sortedData.sort((a, b) => new Date(b.date) - new Date(a.date));
   }
 
   sortedData.forEach((match, index) => {
@@ -327,11 +328,12 @@ function renderLeaderboard() {
   });
 }
 function showMatchDetail(index) {
-  const match = leaderboardData[index];
+  const match = displayLeaderBoard[index];
+  if (!match) return;
   alert(
     `Detail Match:
-    \n${match.p1} (${match.scoreRed}) vs ${match.p2} (${match.scoreBlue})
-    \nWinner: ${match.winner}
-    \nDate: ${new Date(match.date).toLocaleString()}`,
+    ${match.p1} (${match.scoreRed}) vs ${match.p2} (${match.scoreBlue})
+    Winner: ${match.winner}
+    Date: ${new Date(match.date).toLocaleString()}`,
   );
 }

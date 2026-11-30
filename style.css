@@ -23,7 +23,7 @@ body {
 }
 
 .welcomeScreen {
-  display: none;
+  display: flex;
   flex-direction: column;
   color: white;
   align-items: center;
@@ -56,7 +56,7 @@ label {
 }
 
 .gameScreen {
-  display: flex;
+  display: none;
   flex-direction: column;
   color: white;
   align-items: center;
@@ -134,7 +134,7 @@ label {
   justify-content: space-between;
 }
 
-.hex-grid {
+.hexBoard {
   display: grid;
   grid-template-columns: repeat(10, 50px);
   gap: 5px;

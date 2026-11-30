@@ -21,7 +21,7 @@
           />
         </div>
         <div class="formGroup">
-          <label>Select Mode:</label>
+          <label for="gameMode">Select Mode:</label>
           <select class="input" id="gameMode">
             <option value="" selected disabled>Select Mode</option>
             <option value="pvp">Player vs Player</option>
@@ -38,7 +38,7 @@
           />
         </div>
         <div class="formGroup">
-          <label>Select Difficulty:</label>
+          <label for="difficulty">Select Difficulty:</label>
           <select class="input" id="difficulty">
             <option value="" disabled selected>Select Difficulty</option>
             <option value="easy">Easy</option>
@@ -75,7 +75,7 @@
 
           <div class="leaderBoard" id="leaderBoard">
             <h2>Leaderboard</h2>
-            <label for="sort-select">Sort by:</label>
+            <label for="sortSelect">Sort by:</label>
             <select id="sortSelect">
               <option value="date">Date</option>
               <option value="score">Winner Score</option>
@@ -88,7 +88,7 @@
       <div class="modal" id="gameOverModal">
         <h1>Game Over!</h1>
         <h2 id="winnerText"></h2>
-        <p id="winnerStats">Player name, score</p>
+        <p id="winnerStats"></p>
         <button class="btn" id="btnRestart">Restart</button>
       </div>
     </div>
