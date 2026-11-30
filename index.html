@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hexaria</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="welcomeScreen" id="welcomeScreen">
+        <img src="assets/logo.png" alt="" class="logo" />
+        <p>Compete and get the highest score!</p>
+        <div class="formGroup">
+          <label for="p1Name">Player 1 (Red)</label>
+          <input
+            type="text"
+            class="input"
+            id="p1Name"
+            placeholder="Enter Name"
+          />
+        </div>
+        <div class="formGroup">
+          <label>Select Mode:</label>
+          <select class="input" id="gameMode">
+            <option value="" selected disabled>Select Mode</option>
+            <option value="pvp">Player vs Player</option>
+            <option value="bot">Player vs Bot</option>
+          </select>
+        </div>
+        <div class="formGroup" id="p2Container">
+          <label for="p2Name">Player 2 (Blue)</label>
+          <input
+            type="text"
+            class="input"
+            id="p2Name"
+            placeholder="Enter Name"
+          />
+        </div>
+        <div class="formGroup">
+          <label>Select Difficulty:</label>
+          <select class="input" id="difficulty">
+            <option value="" disabled selected>Select Difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <button class="btn" id="btnPlay">Play Game</button>
+      </div>
+
+      <div class="gameScreen" id="gameScreen">
+        <img src="assets/logo.png" alt="" class="logo" />
+
+        <div class="game">
+          <div class="gameBoard" id="gameBoard">
+            <div class="hexBoard" id="hexBoard"></div>
+            <div class="hud">
+              <div class="currentTurnDisplay">
+                <h3>Current:</h3>
+                <div id="currentHexPreview" class="hexPreview red">11</div>
+              </div>
+              <div class="scoreBox">
+                <div class="scoreDisplay">
+                  <span id="p1Label" class="badge red">Red</span>:
+                  <span id="p1Score">0</span>
+                </div>
+                <div class="scoreDisplay">
+                  <span id="p2Label" class="badge blue">Blue</span>:
+                  <span id="p2Score">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="leaderBoard" id="leaderBoard">
+            <h2>Leaderboard</h2>
+            <label for="sort-select">Sort by:</label>
+            <select id="sortSelect">
+              <option value="date">Date</option>
+              <option value="score">Winner Score</option>
+            </select>
+            <ul id="leaderboardList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="gameOverModal">
+        <h1>Game Over!</h1>
+        <h2 id="winnerText"></h2>
+        <p id="winnerStats">Player name, score</p>
+        <button class="btn" id="btnRestart">Restart</button>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
